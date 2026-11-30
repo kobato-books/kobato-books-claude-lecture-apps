@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AIが、ノイズから、絵をつくるまで｜チャピのAI講義室 第41回（くわしく見る版）</title>
+<meta name="description" content="手本の種類と、ノイズを減らす回数を変えて、12個のノイズから、くっきりした絵ができた数を表で見比べられます。1回で一気に減らしたときと、分けて減らしたときの差も見られます。">
+<!-- OGP（SNSで共有したときの表示） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="チャピのAI講義室｜KOBATO BOOKS">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="AIが、ノイズから、絵をつくるまで｜チャピのAI講義室 第41回（くわしく見る版）">
+<meta property="og:description" content="手本の種類と、ノイズを減らす回数を変えて、12個のノイズから、くっきりした絵ができた数を表で見比べられます。1回で一気に減らしたときと、分けて減らしたときの差も見られます。">
+<meta property="og:url" content="https://lecture.kobatobooks.jp/lecture41/detail/">
+<meta property="og:image" content="https://lecture.kobatobooks.jp/lecture41/detail/ogp.png">
+<meta property="og:image:alt" content="AIが、ノイズから、絵をつくるまで｜チャピのAI講義室 第41回（くわしく見る版）">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+
+:root{--bg:#eef2f6;--ink:#1b2a41;--sub:#5b6b80;--card:#fbfcfe;--line:#c7d2df;--acc:#0f7b8a;--acc-soft:#d9eef1;--on-acc:#ffffff;--warn:#a5552a;--bar2:#9aa9bb}
+@media (prefers-color-scheme:dark){:root{--bg:#121a26;--ink:#e6edf6;--sub:#93a3b8;--card:#18212e;--line:#2c394b;--acc:#4cc3d3;--acc-soft:#1d3a42;--on-acc:#0d1b24;--warn:#e39a6f;--bar2:#56667a}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","BIZ UDPGothic","Yu Gothic","Noto Sans JP",system-ui,sans-serif;line-height:1.7;-webkit-text-size-adjust:100%;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+main{max-width:560px;margin:0 auto;padding:24px 16px 56px}
+.tag{font-size:.82rem;color:var(--sub);margin:0 0 4px;font-weight:700}
+h1{font-size:clamp(1.5rem,6.4vw,2rem);line-height:1.35;margin:0 0 6px}
+.lead{color:var(--sub);margin:0 0 18px}
+.cap{display:block;font-size:.8rem;color:var(--sub);font-weight:700;margin:0 0 6px}
+#go{display:block;width:100%;margin:0 0 20px;min-height:60px;font:inherit;font-size:1.2rem;font-weight:800;color:var(--on-acc);background:var(--acc);border:0;border-radius:8px;cursor:pointer}
+#go:active{transform:translateY(2px)}
+#go:focus-visible,a:focus-visible,summary:focus-visible,.chip:focus-visible{outline:3px solid var(--warn);outline-offset:3px}
+#go:disabled{opacity:.7;cursor:default}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 14px 16px;margin-bottom:14px}
+.prog{display:flex;align-items:baseline;gap:8px;margin:0 0 8px}
+.prog b{font-size:1.6rem;font-variant-numeric:tabular-nums;line-height:1.1}
+.prog span{font-size:.85rem;color:var(--sub);font-weight:700}
+.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin:0 0 10px}
+.bar i{display:block;height:100%;width:0;background:var(--acc)}
+ol.sents{list-style:none;margin:0;padding:0;columns:2;column-gap:14px;font-size:.92rem}
+@media (max-width:480px){ol.sents{columns:1}}
+ol.sents li{padding:1px 6px;border-radius:4px;color:var(--sub);break-inside:avoid;border-left:3px solid transparent}
+ol.sents li.done{color:var(--ink)}
+ol.sents li.hit{background:var(--acc-soft);border-left-color:var(--acc);color:var(--ink);font-weight:700}
+ol.sents li.now{background:var(--acc-soft);border-left-color:var(--acc);color:var(--ink);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:1.1rem;padding:8px 14px;min-height:44px;border:1px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:800}
+.chip:disabled{opacity:.45;cursor:default}
+.hint{font-size:.85rem;color:var(--sub);margin:10px 0 0}
+.rank{margin:0;padding:0;list-style:none}
+.rank li{display:grid;grid-template-columns:3.2em 1fr 3em;align-items:center;column-gap:8px;row-gap:3px;padding:6px 0;border-bottom:1px solid var(--line)}
+.rank li:last-child{border-bottom:0}
+.rank .no{font-size:.85rem;color:var(--sub);font-weight:700}
+.rank .w{font-size:1.1rem;font-weight:700;line-height:1.4}
+.rank .b{grid-column:1/-1;height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.rank .b i{display:block;height:100%;background:var(--bar2)}
+.rank li.first .b i{background:var(--acc)}
+.rank .s{font-variant-numeric:tabular-nums;text-align:right;font-weight:700}
+.ctx{font-size:.92rem;margin:10px 0 0;color:var(--ink)}
+.ctx b{font-weight:800}
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:4px;text-align:center;font-size:.85rem;font-weight:700;margin:6px 0 2px}
+.flow div{border:1px solid var(--line);border-radius:6px;padding:8px 4px;background:var(--card)}
+.flow .hi{border-color:var(--acc);background:var(--acc-soft)}
+.flow i{font-style:normal;color:var(--sub)}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
+.tile{font-size:1.15rem;font-weight:700;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--sub)}
+.tile.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.tile.q{background:transparent;border-style:dashed;color:var(--ink)}
+.verdict{font-weight:800;margin:10px 0 0}
+.legend{font-size:.82rem;color:var(--sub);margin:6px 0 0}
+details{border-top:1px solid var(--line);padding:10px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:700}
+details p{color:var(--sub);font-size:.92rem}
+.links{display:flex;flex-direction:column;gap:6px;margin-top:22px}
+.links a{color:var(--acc);font-weight:700}
+.copy{text-align:center;font-size:.8rem;color:var(--sub);margin:32px 0 0}
+.grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;margin:6px auto 0;max-width:var(--mw,300px)}
+.px{aspect-ratio:1/1;border:1px solid var(--line);border-radius:3px;display:flex;align-items:center;justify-content:center;font-weight:800;font-variant-numeric:tabular-nums;font-size:var(--fs,1rem);background:color-mix(in srgb,var(--ink) calc(var(--v)*11.1%),var(--card));color:var(--ink)}
+.px.dk{color:var(--card)}
+.px.nonum{font-size:0}
+.list{word-spacing:.35em;font-size:.88rem;word-break:break-all;line-height:1.8;margin:8px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.list small{display:block;font-size:.75rem;color:var(--sub);font-weight:700;font-family:inherit}
+.refs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 0}
+.ref{border:1px solid var(--line);border-radius:6px;padding:8px 6px;background:var(--bg);text-align:center}
+.ref.win{border-color:var(--acc);border-width:2px;background:var(--acc-soft)}
+.ref .nm{font-size:.8rem;color:var(--sub);font-weight:700}
+.ref .grid{gap:1px;max-width:84px}
+.ref .px{border-radius:1px;border-width:0}
+.ref .ds{font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums;margin-top:6px;line-height:1.1}
+.ref small{display:block;font-size:.72rem;color:var(--sub);font-weight:700}
+.ref .db{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:4px}
+.ref .db i{display:block;height:100%;background:var(--bar2)}
+.ref.win .db i{background:var(--acc)}
+.ans2{font-size:1.15rem;font-weight:800;margin:12px 0 0}
+.ans2.ng{color:var(--warn)}
+.mat{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:6px}
+.mat th,.mat td{border:1px solid var(--line);padding:6px 4px;text-align:center}
+.mat td.ok{background:var(--acc-soft);font-weight:800}
+.mat td.ng{color:var(--warn);font-weight:800}
+.sumline{font-size:1.05rem;font-weight:800;margin:10px 0 0}
+
+.win{border:1px solid var(--line);border-radius:8px;padding:10px 10px 12px;margin:0 0 12px;background:var(--bg)}
+.win h3{font-size:1rem;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+.win .pat .grid{gap:1px;width:42px;margin:0}
+.win .pat .px{border-radius:1px;border-width:0}
+.win .row{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.win .mapw{flex:1 1 220px;min-width:0}
+.win .mapw .grid{gap:1px;max-width:300px;margin:0}
+.win .mapw .px{border-radius:1px;border-width:0;font-size:.62rem;font-weight:700}
+.win .mapw .px.top{outline:3px solid var(--warn);outline-offset:-2px;position:relative;z-index:1}
+.win .res{font-size:.9rem;margin:8px 0 0}
+.win .res b{font-size:1.1rem}
+.vec{font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.06em;margin:4px 0 2px}
+.vtab{width:100%;border-collapse:collapse;font-size:.95rem;margin-top:8px}
+.vtab th,.vtab td{border:1px solid var(--line);padding:6px 4px;text-align:center;font-variant-numeric:tabular-nums}
+.vtab tr.win2 td,.vtab tr.win2 th{background:var(--acc-soft);font-weight:800}
+.px.hl{outline:2px solid var(--acc);outline-offset:-1px}
+.tiegap{margin-top:6px}
+
+.pgrid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px;margin:6px auto 0;max-width:320px}
+.pch{display:grid;grid-template-columns:repeat(var(--p),minmax(0,1fr));gap:0;border:2px solid var(--acc);border-radius:3px;background:var(--card);position:relative}
+.pch .px{border:0;border-radius:0;aspect-ratio:1/1;font-size:0;outline:1px solid var(--line);outline-offset:-1px}
+.pch .no{position:absolute;left:1px;top:0;font-size:.6rem;font-weight:800;color:var(--acc);background:var(--card);padding:0 2px;line-height:1.1;z-index:2;border-radius:2px}
+.tokgrid{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.tk{min-width:3.1em;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:3px 6px 4px;line-height:1.2}
+.tk small{display:block;font-size:.66rem;color:var(--sub);font-weight:700}
+.tk b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+.tk.hi{border-color:var(--acc);background:var(--acc-soft)}
+
+.wv{display:block;width:100%;height:auto;margin:6px 0 0;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+.nums{word-spacing:.3em;font-size:.88rem;word-break:break-all;line-height:1.8;margin:8px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-variant-numeric:tabular-nums}
+.nums small{display:block;font-size:.75rem;color:var(--sub);font-weight:700}
+.cmpt{width:100%;border-collapse:collapse;margin-top:8px;font-size:.95rem}
+.cmpt th,.cmpt td{border:1px solid var(--line);padding:4px 6px;text-align:center;font-variant-numeric:tabular-nums;vertical-align:middle}
+.cmpt tr.win2 td,.cmpt tr.win2 th{background:var(--acc-soft);font-weight:800}
+.cmpt svg{width:100%;max-width:150px;height:32px;display:block;margin:0 auto}
+.tablewrap{overflow-x:auto}
+.note{font-size:.85rem;color:var(--sub);margin:6px 0 0}
+
+.mp{display:block;width:100%;height:auto;margin:6px 0 0;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+.mp .ax{stroke:var(--line);stroke-width:1}
+.mp .gl{stroke:var(--line);stroke-width:.5;stroke-dasharray:2 3}
+.mp text{fill:var(--ink);font-size:10px;font-weight:700;font-family:inherit}
+.mp text.s{fill:var(--sub);font-size:8.5px;font-weight:700}
+.mp .wd{fill:var(--bar2)}
+.mp .wd.win{fill:var(--acc)}
+.mp .pic{fill:var(--warn);stroke:var(--card);stroke-width:1.5}
+.mp .ln{stroke:var(--acc);stroke-width:1.6;stroke-dasharray:4 3}
+.big{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.big .grid{width:150px;max-width:150px;margin:0;gap:2px}
+.big .px{border-radius:2px;border-width:1px}
+.pair{font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums;margin:2px 0}
+.exs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.ex{border:1px solid var(--line);border-radius:6px;padding:4px;background:var(--bg);text-align:center;width:58px}
+.ex .grid{gap:1px;max-width:48px}
+.ex .px{border-width:0;border-radius:1px}
+.ex small{display:block;font-size:.66rem;font-weight:700;color:var(--sub);line-height:1.2;margin-top:2px}
+.ex.bad{border-color:var(--warn)}
+.ex.bad small{color:var(--warn)}
+
+
+.film{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin:6px 0 0}
+.fr{text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:6px 4px}
+.fr .grid{gap:0;max-width:66px}
+.fr .px{border:0;border-radius:0}
+.fr small{display:block;font-size:.72rem;font-weight:700;color:var(--sub);margin-top:3px;line-height:1.2}
+.fr.last{border-color:var(--acc);border-width:2px;background:var(--acc-soft)}
+.fr.last small{color:var(--ink)}
+.big .px.g{border-width:0;border-radius:0}
+.big .grid.g{gap:0;width:150px}
+.chip.sm{padding:8px 11px;min-width:44px;font-size:1rem}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:6px 0 0}
+.th{text-align:center;border:1px solid var(--line);border-radius:6px;padding:4px;background:var(--bg)}
+.th .grid{gap:0;max-width:52px}
+.th .px{border:0;border-radius:0}
+.th small{display:block;font-size:.68rem;font-weight:700;color:var(--sub);line-height:1.2;margin-top:2px}
+.th.ng{border-color:var(--warn)}
+.th.ng small{color:var(--warn)}
+</style>
+</head>
+<body>
+<main>
+<p class="tag">チャピのAI講義室｜第41回｜くわしく見る版</p>
+<h1>AIが、ノイズから、絵をつくるまで</h1>
+<p class="lead">手本の種類と、ノイズを減らす回数を変えて、12個のノイズから、くっきりした絵ができた数を見比べます。</p>
+<button type="button" id="go">ノイズから、絵をつくる</button>
+<section class="panel" aria-label="設定を選ぶ">
+  <p class="cap">手本</p><div class="chips" id="chipsL"></div>
+  <p class="cap" style="margin-top:12px">ノイズを減らす回数</p><div class="chips" id="chipsS"></div>
+  <p class="cap" style="margin-top:12px">手本の種類</p><div class="chips" id="chipsK"></div>
+  <p class="cap" style="margin-top:12px">ノイズの種（番号が変わると、出発のノイズが変わる）</p><div class="chips" id="chipsD"></div>
+</section>
+<section class="panel" aria-live="polite">
+  <p class="cap">① 出発点は、ノイズ（6×6マスの濃さが、でたらめ）</p>
+  <div id="start"></div>
+</section>
+<section class="panel" aria-live="polite">
+  <p class="cap">② ノイズを、少しずつ減らす（左から右へ）</p>
+  <div id="film"></div>
+  <p class="note" id="fnote"></p>
+</section>
+<section class="panel" aria-live="polite">
+  <p class="cap">③ できあがりの絵</p>
+  <div id="res"></div>
+  <p class="ans2" id="ans"></p>
+  <p class="note" id="anote"></p>
+</section>
+<section class="panel" aria-live="polite">
+<p class="cap">④ 12個のノイズの種のうち、くっきりした絵ができた数（いまの手本の種類で）</p>
+<div id="mat"></div>
+<p class="cap" style="margin-top:12px">いまの設定で、12個の種からできた絵</p>
+<div class="thumbs" id="thumbs"></div>
+<p class="note">赤い枠は、くっきりした絵にならなかったものです。</p>
+</section>
+<section class="panel">
+<p class="cap">手本の絵（「学んだあと」は、この絵を知っています）</p>
+<div class="thumbs" id="refs"></div>
+</section>
+<details>
+<summary>何をしているの？</summary>
+<p>絵は、6×6マスの白黒の絵です。出発は、ただのノイズで、絵ではありません。ノイズを減らす係（ノイズ取り）が、いまの絵を見て、「ノイズがなければ、どんな絵だったか」を推理します。そして、推理した絵の方向へ、少しだけ近づけます。これを決めた回数だけ繰り返したものが、できあがりです。「学ぶ前」のノイズ取りは、手本を見ていないので、どんな絵になるか分からず、いつも「灰色」と推理します。「学んだあと」は、手本の絵を知っているので、いまの絵に近い手本ほど重く見て、手本の濃さを混ぜ合わせて推理します。</p>
+</details>
+<details>
+<summary>どうして、少しずつ減らすの？</summary>
+<p>ノイズが多いうちは、どの手本の絵か決められないので、推理は、手本をぼんやり混ぜた絵になります。1回で一気に減らすと、そのぼやけた絵が、できあがりになってしまいます。回数を分けると、少し減らしたノイズの中から、また推理し直せるので、だんだん、1つの手本に決まっていきます。</p>
+</details>
+<details>
+<summary>本物のAIとは、同じなの？</summary>
+<p>ちがいます。このアプリは、4つの手本と、6×6マスの絵だけの、説明用の小さな例です。ノイズ取りは、手本を直接使って計算する式で、ニューラルネットワークの学習ではありません。本物は、ノイズ取りを、たくさんの絵から学習したニューラルネットワークで作ります。実際のAIの結果ではありません。</p>
+</details>
+<div class="links">
+  <a href="../">かんたん版へ戻る</a>
+  <a href="../../">アプリ一覧へ</a>
+</div>
+<noscript><p>このアプリを動かすには、JavaScriptをオンにしてください。</p></noscript>
+<p class="copy">© 2026 KOBATO BOOKS</p>
+</main>
+<script>
+var N=6;
+function mk(f){var g=[];for(var r=0;r<N;r++)for(var c=0;c<N;c++)g.push(f(r,c)?1:-1);return g;}
+var NAMES=["十字","ばつ","わく","四角"];
+var SHAPES=[
+ mk(function(r,c){return r==2||r==3||c==2||c==3;}),
+ mk(function(r,c){return r==c||r+c==5;}),
+ mk(function(r,c){return r==0||r==5||c==0||c==5;}),
+ mk(function(r,c){return r>=1&&r<=4&&c>=1&&c<=4;})];
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function noise(seed){var R=rng(seed*7919+13),e=[];for(var i=0;i<N*N;i++){var u=R()||1e-9,v=R();e.push(Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v));}return e;}
+var SMAX=3,SMIN=0.05;
+function sched(n){var s=[];for(var i=0;i<n;i++)s.push(n==1?SMAX:SMAX+(SMIN-SMAX)*i/(n-1));return s;}
+function denoise(x,sg,learned,K){if(!learned)return x.map(function(){return 0;});
+ var L=[],mx=-1e18,k,i;for(k=0;k<K;k++){var d=0;for(i=0;i<x.length;i++){var q=x[i]-SHAPES[k][i];d+=q*q;}L.push(-d/(2*sg*sg));if(L[k]>mx)mx=L[k];}
+ var w=L.map(function(l){return Math.exp(l-mx);}),sw=w.reduce(function(a,b){return a+b;},0);
+ return x.map(function(_,i){var s=0;for(var k=0;k<K;k++)s+=w[k]/sw*SHAPES[k][i];return s;});}
+function sample(seed,n,learned,K){var e=noise(seed),x=e.map(function(v){return SMAX*v;}),fr=[x.slice()],sg=sched(n);
+ for(var t=0;t<n;t++){var s=sg[t],sn=t+1<n?sg[t+1]:0,x0=denoise(x,s,learned,K);x=x.map(function(v,i){return v+(sn-s)*(v-x0[i])/s;});fr.push(x.slice());}
+ var fin=x,best=0,bd=1e9;for(var k=0;k<K;k++){var m=0;for(var i=0;i<fin.length;i++)m=Math.max(m,Math.abs(fin[i]-SHAPES[k][i]));if(m<bd-1e-12){bd=m;best=k;}}
+ return {frames:fr,final:fin,best:best,gap:bd,clean:bd<=0.2,noise:e};}
+
+var DETAIL=true;
+var $=function(id){return document.getElementById(id);};
+var STEPS=[1,2,4,8,16,32],KS=[2,3,4],NSEED=12;
+var li=1,si=3,ki=2,di=0,pressed=false;
+function px(v,cls){var p=Math.max(0,Math.min(1,(v+1)/2))*100;return '<div class="px'+(cls?' '+cls:'')+'" style="background:color-mix(in srgb,var(--ink) '+p.toFixed(1)+'%,var(--card))"></div>';}
+function gridHTML(x,cls){var s='<div class="grid'+(cls?' '+cls:'')+'" style="--n:6">';for(var i=0;i<x.length;i++)s+=px(x[i]);return s+'</div>';}
+function chips(id,arr,set,small){arr.forEach(function(n,i){var b=document.createElement("button");b.type="button";b.className="chip"+(small?" sm":"");b.textContent=n;b.addEventListener("click",function(){set(i);pressed=false;render();});$(id).appendChild(b);});}
+function setP(id,cur){var cs=$(id).children;for(var k=0;k<cs.length;k++)cs[k].setAttribute("aria-pressed",k===cur?"true":"false");}
+function f2(v){return (Math.round(v*100)/100).toFixed(2);}
+function runAll(n,learned,K){var out=[],c=0,cnt=[0,0,0,0];for(var s=1;s<=NSEED;s++){var r=sample(s,n,learned,K);out.push(r);if(r.clean){c++;cnt[r.best]++;}}return {out:out,clean:c,cnt:cnt};}
+function cntText(a,K){var t=[];for(var k=0;k<K;k++)t.push(NAMES[k]+' '+a.cnt[k]);return t.join('、');}
+function render(){setP("chipsL",li);setP("chipsS",si);setP("chipsD",di);var K=KS[ki],n=STEPS[si],learned=li===1;if(DETAIL)setP("chipsK",ki);
+ var seed=di+1,e=noise(seed),x0=e.map(function(v){return SMAX*v;});
+ $("start").innerHTML='<div class="big">'+gridHTML(x0,'g')+'<div><p class="note" style="margin:0">ノイズの種 '+seed+'。<br>絵ではなく、でたらめな濃さです。<br>（濃さは、白〜黒の範囲にまるめて表示）</p></div></div>';
+ var refs='';for(var k=0;k<K;k++)refs+='<div class="th">'+gridHTML(SHAPES[k])+'<small>'+NAMES[k]+'</small></div>';$("refs").innerHTML=refs;
+ if(!pressed){$("film").innerHTML='<p class="note">「ノイズから、絵をつくる」を押してください。</p>';$("fnote").textContent="";$("res").innerHTML="";$("ans").textContent="";$("ans").className="ans2";$("anote").textContent="";if(DETAIL)detailParts(K,learned,seed);return;}
+ var r=sample(seed,n,learned,K),m=r.frames.length-1,idx=[],i;
+ if(m<=8){for(i=0;i<=m;i++)idx.push(i);}else{for(i=0;i<=8;i++)idx.push(Math.round(i*m/8));}
+ var h='<div class="film">';idx.forEach(function(t){h+='<div class="fr'+(t===m?' last':'')+'">'+gridHTML(r.frames[t])+'<small>'+(t===0?'ノイズ':t===m?'できあがり（'+t+'回目）':t+'回目')+'</small></div>';});
+ $("film").innerHTML=h+'</div>';
+ $("fnote").textContent=(idx.length<m+1?'全部で'+n+'回です。そのうち、'+idx.length+'枚を並べました。':'')+(learned?'':'学ぶ前のノイズ取りは、いつも「灰色」と推理するので、ノイズが消えるだけです。');
+ var gap=r.gap/2;
+ $("res").innerHTML='<div class="big">'+gridHTML(r.final,'g')+'<div><p class="note" style="margin:0">'+n+'回で、ノイズを減らした結果です。</p></div></div>';
+ $("ans").className="ans2"+(r.clean?"":" ng");
+ $("ans").textContent=r.clean?"できあがり：「"+NAMES[r.best]+"」の絵（手本と同じ）":(learned?"ぼやけた絵：どの手本とも、ちがいます":"何も描かれません：全部、灰色です");
+ $("anote").textContent=(r.clean?"":(learned?"いちばん近い手本は「"+NAMES[r.best]+"」ですが、手本との差が、一番ちがうマスで "+f2(gap)+" あります。":"手本を見ていないので、ノイズ取りは、どんな絵にするか決められません。"))+"（差は、白を0、黒を1としたときの、一番ちがうマスの値。0.10以下を、くっきりした絵としました。）";
+ var a=runAll(n,learned,K);
+ $("anote").textContent+=" ノイズの種を1〜12にすると、くっきりした絵は "+a.clean+"／12個"+(a.clean?"（"+cntText(a,K)+"）":"")+"。";
+ if(DETAIL)detailParts(K,learned,seed);}
+function detailParts(K,learned,seed){var h='<div class="tablewrap"><table class="mat"><tr><th>ノイズを減らす回数</th><th>学ぶ前</th><th>学んだあと</th></tr>';
+ STEPS.forEach(function(n){var b=runAll(n,false,K),a=runAll(n,true,K);h+='<tr'+(n===STEPS[si]?' class="win2"':'')+'><th>'+n+'回</th><td class="'+(b.clean===NSEED?'ok':'ng')+'">'+b.clean+'／12</td><td class="'+(a.clean===NSEED?'ok':'ng')+'">'+a.clean+'／12</td></tr>';});
+ $("mat").innerHTML=h+'</table></div><p class="sumline">手本 '+K+'種（'+NAMES.slice(0,K).join('・')+'）</p>';
+ var cur=runAll(STEPS[si],learned,K),t='';cur.out.forEach(function(r,i){t+='<div class="th'+(r.clean?'':' ng')+'">'+gridHTML(r.final)+'<small>種'+(i+1)+(r.clean?'：'+NAMES[r.best]:'：ぼやけ')+'</small></div>';});
+ $("thumbs").innerHTML=t;}
+chips("chipsL",["学ぶ前","学んだあと"],function(i){li=i;});
+chips("chipsS",STEPS.map(function(n){return n+"回";}),function(i){si=i;});
+if(DETAIL)chips("chipsK",["2種","3種","4種"],function(i){ki=i;});
+var sd=[];for(var q=1;q<=NSEED;q++)sd.push(String(q));
+chips("chipsD",sd,function(i){di=i;},true);
+$("go").addEventListener("click",function(){pressed=true;render();});
+render();
+</script>
+</body>
+</html>
