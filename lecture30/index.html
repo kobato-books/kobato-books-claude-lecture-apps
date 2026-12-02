@@ -233,5 +233,6 @@ NS.forEach(function(n,i){var b=document.createElement("button");b.type="button";
 $("go").addEventListener("click",function(){press++;var n=NS[ni];res=ask(softmax(scores(n,0),1),10,7+press*101+n*13);render();});
 render();
 </script>
+<script src="/counter.js" defer></script>
 </body>
 </html>
