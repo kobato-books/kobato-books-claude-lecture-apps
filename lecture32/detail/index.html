@@ -328,5 +328,6 @@ function reset(){res=null;press=0;render();}
 $("go").addEventListener("click",function(){press++;var q=params(),r=calc(q.L,q.W,q.P,q.C,q.memo);res=ask(r.pr,NQ,7+press*101+q.L*3+q.W);render();});
 render();
 </script>
+<script src="/counter.js" defer></script>
 </body>
 </html>
