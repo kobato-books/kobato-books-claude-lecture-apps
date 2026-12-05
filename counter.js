@@ -1,7 +1,7 @@
 // 更新：⚔️⚔️⚔️Codex⚔️⚔️⚔️ 2026-12-05
-// 更新：⚔️⚔️⚔️Codex⚔️⚔️⚔️ 2026-12-05
 /* KOBATO BOOKS カウンター（コピー受付カウンター v1.2.0 の「訪問」と「記事へ」に送る）
- * 訪問時はアプリ名と流入経路、記事リンクを押したときはアプリ名とクリック位置を送ります。個人情報は送りません。
+ * 訪問時はアプリ名、流入経路、ロボット判定（0か1）を送ります。
+ * 記事リンクを押したときはアプリ名とクリック位置を送ります。個人情報は送りません。
  * 同じ人が同じタブで開き直しても、1回の訪問につき1カウント。
  * 経路は URL の ?from=xxx が最優先。無ければ直前のページ（note・YouTubeなど）から判断。
  *
@@ -25,9 +25,18 @@
     if (sessionStorage.getItem(key)) return;
     sessionStorage.setItem(key, '1');
 
-    fetch(ENDPOINT + '?visit=' + encodeURIComponent(APP) + '&from=' + encodeURIComponent(visitFrom()),
+    fetch(ENDPOINT + '?visit=' + encodeURIComponent(APP) + '&from=' + encodeURIComponent(visitFrom()) +
+      '&bot=' + (isBot() ? '1' : '0'),
       { mode: 'no-cors', cache: 'no-store', keepalive: true }).catch(function () {});
   } catch (e) { /* 数えられなくてもアプリには影響させない */ }
+
+  function isBot() {
+    try {
+      return navigator.webdriver === true || /bot|crawl|spider|slurp|headless|lighthouse/i.test(navigator.userAgent);
+    } catch (e) {
+      return false;
+    }
+  }
 
   function recordArticleClick(event) {
     if (event.defaultPrevented || (event.type === 'auxclick' && event.button !== 1)) return;
