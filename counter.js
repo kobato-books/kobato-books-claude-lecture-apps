@@ -1,3 +1,4 @@
+// 更新：⚔️⚔️⚔️Codex⚔️⚔️⚔️ 2026-12-05
 /* KOBATO BOOKS 訪問カウンター（コピー受付カウンター v1.1.0 の「訪問」に送る）
  * 送るのは「アプリ名」と「どこから来たか」だけ。個人情報は送りません。
  * 同じ人が同じタブで開き直しても、1回の訪問につき1カウント。
@@ -13,6 +14,8 @@
     if (!APP || location.protocol.indexOf('http') !== 0) return;
 
     var q = new URLSearchParams(location.search).get('from');
+    document.addEventListener('click', recordArticleClick);
+    document.addEventListener('auxclick', recordArticleClick);
     if (q === 'me') { setNoCount(true); toast('この端末からの訪問は数えないようにしました'); return; }
     if (q === 'me-off') { setNoCount(false); toast('この端末からの訪問を、また数えるようにしました'); return; }
     if (isNoCount()) return;
@@ -24,6 +27,20 @@
     fetch(ENDPOINT + '?visit=' + encodeURIComponent(APP) + '&from=' + encodeURIComponent(visitFrom()),
       { mode: 'no-cors', cache: 'no-store', keepalive: true }).catch(function () {});
   } catch (e) { /* 数えられなくてもアプリには影響させない */ }
+
+  function recordArticleClick(event) {
+    if (event.defaultPrevented || (event.type === 'auxclick' && event.button !== 1)) return;
+    if (!(event.target instanceof Element)) return;
+    var link = event.target.closest('[data-kb-note-placement] > a[href]');
+    if (!link) return;
+    var placement = link.parentElement.getAttribute('data-kb-note-placement');
+    if (placement !== 'menu' && placement !== 'end') return;
+    if (q === 'me' || isNoCount()) return;
+
+    // GAS の「記事へ」に送る。訪問のセッション単位の重複除外は使わない。
+    fetch(ENDPOINT + '?article=' + encodeURIComponent(APP) + '&placement=' + encodeURIComponent(placement),
+      { mode: 'no-cors', cache: 'no-store', keepalive: true }).catch(function () {});
+  }
 
   function isNoCount() { try { return localStorage.getItem(NOCOUNT_KEY) === '1'; } catch (e) { return false; } }
   function setNoCount(on) { try { if (on) localStorage.setItem(NOCOUNT_KEY, '1'); else localStorage.removeItem(NOCOUNT_KEY); } catch (e) {} }
