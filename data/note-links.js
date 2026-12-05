@@ -1,5 +1,6 @@
 // 作成：⚔️⚔️⚔️Codex⚔️⚔️⚔️ 2026-12-05
 // 更新：⚔️⚔️⚔️Codex⚔️⚔️⚔️ 2026-12-05
+// 更新：⚔️⚔️⚔️Codex⚔️⚔️⚔️ 2026-12-05
 // 記事を公開したら、回の番号と公開 URL を1行追加する。
 export const noteLinks = {
   21: 'https://note.com/kobato7910/n/na032b6a786cb',
@@ -22,4 +23,5 @@ export const noteLinks = {
   38: 'https://note.com/kobato7910/n/nc79390e7b0a0',
   39: 'https://note.com/kobato7910/n/n6687289063c6',
   40: 'https://note.com/kobato7910/n/n20cda0cc728f',
+  41: 'https://note.com/kobato7910/n/n8de738df1603',
 };
