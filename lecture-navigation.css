@@ -1,0 +1,65 @@
+/* 作成：⚔️⚔️⚔️Codex⚔️⚔️⚔️ 2026-12-05 */
+.kb-lecture-menu {
+  position: relative;
+  width: max-content;
+  margin: 0 0 8px auto;
+}
+
+details.kb-lecture-menu,
+.kb-lecture-menu details.kb-lecture-about {
+  border: 0;
+  padding: 0;
+}
+
+.kb-lecture-menu > summary {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line, currentColor);
+  border-radius: 8px;
+  background: var(--card, Canvas);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.kb-lecture-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.kb-lecture-menu-panel {
+  position: absolute;
+  z-index: 10;
+  inset-block-start: calc(100% + 4px);
+  inset-inline-end: 0;
+  width: min(18rem, calc(100vw - 32px));
+  padding: 12px 16px;
+  border: 1px solid var(--line, currentColor);
+  border-radius: 8px;
+  background: var(--card, Canvas);
+  box-shadow: 0 4px 16px #0002;
+}
+
+.kb-lecture-menu .kb-note {
+  margin: 0 0 8px;
+}
+
+.kb-lecture-about summary,
+.kb-note a {
+  width: fit-content;
+  padding: 8px 0;
+}
+
+.kb-lecture-about summary {
+  cursor: pointer;
+}
+
+.kb-lecture-menu .kb-lecture-about p {
+  margin: 0;
+}
+
+.kb-note a {
+  display: block;
+  color: var(--acc, LinkText);
+  font-weight: 700;
+}

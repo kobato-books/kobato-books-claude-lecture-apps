@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 更新：⚔️⚔️⚔️Codex⚔️⚔️⚔️ 2026-12-05 -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -90,6 +91,7 @@ textarea:focus-visible,select:focus-visible,input:focus-visible{outline:2px soli
 select{font:inherit;padding:8px 10px;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
 .msg{font-size:.85rem;color:var(--warn);margin:8px 0 0;min-height:1.2em}
 </style>
+<link rel="stylesheet" href="/lecture-navigation.css">
 </head>
 <body>
 <main>
@@ -155,6 +157,7 @@ select{font:inherit;padding:8px 10px;min-height:44px;border:1px solid var(--line
   <a href="../../">アプリ一覧へ</a>
 </div>
 <noscript><p>このアプリを動かすには、JavaScriptをオンにしてください。</p></noscript>
+<p class="kb-note" data-kb-note-placement="end">記事は近日公開</p>
 <p class="copy">© 2026 KOBATO BOOKS</p>
 </main>
 <script>
@@ -272,5 +275,6 @@ Array.prototype.forEach.call(document.querySelectorAll("input[name=win]"),functi
 $("txt").value=DEFAULT_TEXT;build();winnote();drawChips();
 </script>
 <script src="/counter.js" defer></script>
+<script type="module" src="/lecture-navigation.js"></script>
 </body>
 </html>
